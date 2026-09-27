@@ -213,3 +213,14 @@ this is the default JSON used if there's no `.saaru.json` present in the base fo
   }
 }
 ```
+
+## Travel Post Editor
+
+`--live-editor` turns on live reload and also runs a WYSIWYG editor for your posts on `http://127.0.0.1:3001`, built for image-heavy ones. You drop images in and caption them; it uploads them to R2 and writes plain markdown into `src/`, which live reload then re-renders. The editor runs inside saaru and stops when saaru does.
+
+```bash
+$ (cd editor/web && npm install && npm run build)   # once, builds the editor UI
+$ cargo run --release -- --base-path ./example_source --live-editor
+```
+
+See [editor/README.md](editor/README.md) for R2 setup and details.

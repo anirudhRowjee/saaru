@@ -62,6 +62,26 @@ pub struct SaaruInstance {
     rss_base: Arc<Mutex<Option<rss::Channel>>>,
 }
 
+// The markdown settings every page is rendered with. Public so the live editor
+// can check its edits against exactly what saaru will render.
+pub fn markdown_options() -> ComrakOptions {
+    let mut options = ComrakOptions::default();
+    options.extension.front_matter_delimiter = Some("---".to_owned());
+
+    // Allow raw HTML!
+    options.render.unsafe_ = true;
+    options.extension.table = true;
+    options.extension.autolink = true;
+    options.extension.tasklist = true;
+    // options.extension.tagfilter = true;
+    options.extension.footnotes = true;
+    options.extension.strikethrough = true;
+    options.extension.description_lists = true;
+    // options.extension.superscript = true;
+    // options.extension.tagfilter = true;
+    options
+}
+
 const LOGO: &str = r"
    ____
   / __/__ ____ _______ __
@@ -80,20 +100,7 @@ impl SaaruInstance {
         log::info!("{}", LOGO);
         log::info!("Printed Logo");
 
-        let mut options = ComrakOptions::default();
-        options.extension.front_matter_delimiter = Some("---".to_owned());
-
-        // Allow raw HTML!
-        options.render.unsafe_ = true;
-        options.extension.table = true;
-        options.extension.autolink = true;
-        options.extension.tasklist = true;
-        // options.extension.tagfilter = true;
-        options.extension.footnotes = true;
-        options.extension.strikethrough = true;
-        options.extension.description_lists = true;
-        // options.extension.superscript = true;
-        // options.extension.tagfilter = true;
+        let options = markdown_options();
 
         // TODO see where this can fail
         let default_template = args.json_content["metadata"]["templates"]["default"]

@@ -36,6 +36,8 @@ rss = { version = "2.0.12", features = [
     "validation",
 ] }
 chrono = "0.4.45"
+# The travel editor behind --live-editor (see editor/README.md)
+saaru-edit = { path = "editor" }
 
 [profile.release]
 opt-level = 'z'   # Optimize for size
@@ -43,3 +45,35 @@ lto = true        # Enable link-time optimization
 codegen-units = 1 # Reduce number of codegen units to increase optimizations
 panic = 'abort'   # Abort on panic
 strip = true      # Strip symbols from binary*
+
+# Photo processing for --live-editor is several times slower when size-optimised,
+# so the image crates get full optimisation (the rest of saaru stays small).
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.zune-jpeg]
+opt-level = 3
+[profile.release.package.zune-core]
+opt-level = 3
+[profile.release.package.png]
+opt-level = 3
+[profile.release.package.fdeflate]
+opt-level = 3
+[profile.release.package.moxcms]
+opt-level = 3
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.zune-jpeg]
+opt-level = 3
+[profile.dev.package.zune-core]
+opt-level = 3
+[profile.dev.package.png]
+opt-level = 3
+[profile.dev.package.fdeflate]
+opt-level = 3
+[profile.dev.package.moxcms]
+opt-level = 3
+
+[workspace]
+members = ["editor"]
+# Picks dependency versions that build with the local toolchain (the AWS SDK moves fast).
+resolver = "3"

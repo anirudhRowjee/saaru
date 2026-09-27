@@ -3,6 +3,7 @@ use crate::saaru::SaaruInstance;
 use clap::Parser;
 use log::LevelFilter;
 use std::path::PathBuf;
+use std::thread;
 use std::time;
 
 mod arguments;
@@ -30,6 +31,10 @@ struct Arguments {
     /// This enables RSS Feed generation
     rss: bool,
 
+    #[arg(long)]
+    /// Also run the travel post editor on :3001 (implies --live-reload)
+    live_editor: bool,
+
     #[arg(short, long)]
     serve: bool,
 }
@@ -51,10 +56,17 @@ fn main() {
         panic!();
     }
 
+    if commandline_arguments.live_editor && commandline_arguments.live_rerender {
+        log::error!("--live-editor needs saaru's own web server, so it can't be combined with --live-rerender");
+        panic!();
+    }
+    // The editor's preview pane shows the pages served by --live-reload
+    let live_reload = commandline_arguments.live_reload || commandline_arguments.live_editor;
+
     // Expect to see a `.saaru.json` file here in the base path
     let args = SaaruArguments::new(
         commandline_arguments.base_path,
-        commandline_arguments.live_reload,
+        live_reload,
         commandline_arguments.live_rerender,
         commandline_arguments.rss,
     );
@@ -113,7 +125,26 @@ fn main() {
     //            that the web server should reload.
     //  [4-R] ->  The Web server recieves the `SaaruEvent::reload` and reloads on the browser side.
 
-    if commandline_arguments.live_reload || commandline_arguments.live_rerender {
+    // The editor runs on its own thread in this process, so it stops when saaru does
+    if commandline_arguments.live_editor {
+        let options = saaru_edit::Options {
+            site: instance.arguments.base_dir.clone(),
+            port: 3001,
+            preview_url: "http://127.0.0.1:3000".to_string(),
+            open_browser: true,
+            render: {
+                let options = saaru::markdown_options();
+                std::sync::Arc::new(move |md: &str| comrak::markdown_to_html(md, &options))
+            },
+        };
+        thread::spawn(move || {
+            if let Err(e) = saaru_edit::run(options) {
+                log::error!("[EDITOR] {}", e);
+            }
+        });
+    }
+
+    if live_reload || commandline_arguments.live_rerender {
         instance.orchestrator();
     }
 }
