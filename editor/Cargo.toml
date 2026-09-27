@@ -1,0 +1,28 @@
+[package]
+name = "saaru-edit"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "The travel-post editor behind `saaru --live-editor`"
+
+[dependencies]
+aws-config = { version = "1.1.7", features = ["behavior-version-latest"] }
+aws-sdk-s3 = "1.96.0"
+axum = { version = "0.8", features = ["multipart"] }
+chrono = "0.4"
+dotenvy = "0.15"
+gray_matter = "0.2.4"
+hex = "0.4"
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+log = "0.4"
+rust-embed = { version = "8", features = ["mime-guess"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "process", "net"] }
+walkdir = "2"
+
+[dev-dependencies]
+tempfile = "3"
+
