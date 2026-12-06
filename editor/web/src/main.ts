@@ -391,12 +391,43 @@ async function showEditor(path: string) {
     input.value = ''
   })
   app.querySelector('.save')!.addEventListener('click', () => save())
-  app.querySelector('.toggle-preview')!.addEventListener('click', e => {
-    const ws = app.querySelector('.workspace')!
-    const on = ws.classList.toggle('with-preview')
-    writePref('preview', on ? 'on' : 'off')
-    ;(e.target as HTMLElement).textContent = `${on ? 'Hide' : 'Show'} preview`
+  // Wide windows show the preview beside the editor, toggled and remembered.
+  // Narrow ones (see the 900px rule in style.css) switch between the two
+  // full-screen instead, starting on the editor each time.
+  const ws = app.querySelector('.workspace')!
+  const previewBtn = app.querySelector<HTMLButtonElement>('.toggle-preview')!
+  const narrow = window.matchMedia('(max-width: 900px)')
+  const updatePreviewBtn = () => {
+    previewBtn.textContent = narrow.matches
+      ? ws.classList.contains('showing-preview') ? 'Edit' : 'Preview'
+      : `${ws.classList.contains('with-preview') ? 'Hide' : 'Show'} preview`
+  }
+  updatePreviewBtn()
+  previewBtn.addEventListener('click', () => {
+    if (narrow.matches) {
+      ws.classList.toggle('showing-preview')
+      // Land on the part of the preview you were editing.
+      sync.setEnabled(syncToggle.checked)
+    } else {
+      writePref('preview', ws.classList.toggle('with-preview') ? 'on' : 'off')
+    }
+    updatePreviewBtn()
   })
+  const onWidthChange = () => {
+    ws.classList.remove('showing-preview')
+    updatePreviewBtn()
+  }
+  narrow.addEventListener('change', onWidthChange)
+  s.cleanups.push(() => narrow.removeEventListener('change', onWidthChange))
+
+  // The top bar wraps onto more lines on narrow screens; things pinned below
+  // it need its real height.
+  const topbar = app.querySelector<HTMLElement>('.topbar')!
+  const topbarSize = new ResizeObserver(() =>
+    document.documentElement.style.setProperty('--topbar-height', `${topbar.offsetHeight}px`),
+  )
+  topbarSize.observe(topbar)
+  s.cleanups.push(() => topbarSize.disconnect())
 
   const onKey = (e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 's') {

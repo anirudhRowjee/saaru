@@ -199,7 +199,8 @@ export class ScrollSync {
 
   private syncFrom(source: 'editor' | 'preview') {
     const win = this.previewWin
-    if (!this.enabled || !win || !this.iframe.offsetParent) return
+    // Hidden preview (no boxes); offsetParent can't tell, as it's null when the preview is position: fixed.
+    if (!this.enabled || !win || !this.iframe.getClientRects().length) return
     // Mid live-reload the window briefly holds a new, empty document; the
     // watcher re-attaches once it's parsed.
     if (win.document !== this.previewDoc || !win.document.documentElement) return

@@ -366,9 +366,9 @@ button.primary.danger {
 .workspace.with-preview .preview {
   display: block;
   position: sticky;
-  top: 3.1rem;
+  top: var(--topbar-height, 3.1rem);
   width: 100%;
-  height: calc(100vh - 3.1rem);
+  height: calc(100vh - var(--topbar-height, 3.1rem));
   border: 0;
   border-left: 1px solid var(--line);
   background: #fff;
@@ -523,7 +523,7 @@ button.primary.danger {
 
 .format-bar {
   position: sticky;
-  top: 3.1rem;
+  top: var(--topbar-height, 3.1rem);
   z-index: 5;
   display: flex;
   gap: 0.25rem;
@@ -990,8 +990,26 @@ button.primary.danger {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Too narrow for two panes (an iPad in portrait): the preview is a
+     full-screen view over the editor instead, switched with the top-bar
+     button. The editor stays laid out underneath so it keeps its place and
+     scroll sync can still measure it. */
   .workspace.with-preview .preview {
     display: none;
+  }
+
+  .workspace.showing-preview .preview {
+    display: block;
+    position: fixed;
+    top: var(--topbar-height, 3.1rem);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 8;
+    width: 100%;
+    height: auto;
+    border: 0;
+    background: #fff;
   }
 
   .topbar {
