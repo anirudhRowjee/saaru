@@ -113,12 +113,16 @@ impl SaaruInstance {
 
         let mut rchan: Option<rss::Channel> = None;
         if args.rss {
-            let args_json = &args.json_content.clone()["metadata"]["author"];
+            let args_metadata = &args.json_content["metadata"];
             rchan = Some(
                 rss::ChannelBuilder::default()
-                    .title(args_json["name"].to_string())
-                    .link("https://rowjee.com/feed.xml".to_string())
-                    .description(args_json["one_line_desc"].to_string())
+                    .title(args_metadata["author"]["name"].as_str().unwrap_or_default())
+                    .link(args_metadata["site_base_url"].as_str().unwrap_or_default())
+                    .description(
+                        args_metadata["author"]["one_line_desc"]
+                            .as_str()
+                            .unwrap_or_default(),
+                    )
                     .build(),
             );
         }
@@ -333,7 +337,11 @@ impl SaaruInstance {
                         .title(input_aug_frontmatter.frontmatter.title.clone())
                         .description(input_aug_frontmatter.frontmatter.description.clone())
                         .content(html_output.clone())
-                        .author(self.arguments.json_content["metadata"]["name"].to_string())
+                        .author(
+                            self.arguments.json_content["metadata"]["author"]["name"]
+                                .as_str()
+                                .map(String::from),
+                        )
                         .link(final_url)
                         .pub_date(pub_date_rfc_2288)
                         .build();
